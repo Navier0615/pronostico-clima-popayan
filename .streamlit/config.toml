@@ -1,0 +1,31 @@
+# Tema visual de la app (Streamlit lo lee automáticamente).
+# Inspirado en Popayán, la Ciudad Blanca: muros blancos, tejas de barro y cielo andino.
+# Hay dos temas: claro y oscuro. Quien usa la app puede cambiarlo en ⋮ → Settings → Theme.
+
+[theme]
+font = "Plus Jakarta Sans:https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap, sans-serif"
+headingFont = "Fraunces:https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap, serif"
+baseRadius = "0.75rem"
+buttonRadius = "full"
+showWidgetBorder = true
+
+[theme.light]
+primaryColor = "#B4532A"            # teja de barro
+backgroundColor = "#F7F5F0"         # muro encalado
+secondaryBackgroundColor = "#EDE8DE"
+textColor = "#1D2733"
+borderColor = "#DDD6C8"
+linkColor = "#2C6A9E"
+chartCategoricalColors = ["#2C6A9E", "#B4532A", "#7A8794", "#4F8A5B", "#C9A227"]
+
+[theme.dark]
+primaryColor = "#E2865B"
+backgroundColor = "#0E1620"         # cielo nocturno
+secondaryBackgroundColor = "#16212D"
+textColor = "#E6ECF2"
+borderColor = "#263445"
+linkColor = "#7FB3E0"
+chartCategoricalColors = ["#6FA8DC", "#E2865B", "#9AA6B2", "#7DBE8B", "#E3C25B"]
+
+[client]
+toolbarMode = "minimal"

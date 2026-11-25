@@ -1,0 +1,127 @@
+/* Estilos de la app. Los colores base (fondo, texto) vienen del tema de Streamlit,
+   así que todo aquí usa "currentColor" y transparencias: funciona igual en modo claro y oscuro. */
+
+:root {
+  --teja: #C9623A;
+  --cielo: #2E6596;
+  --verde: #3E9A5C;
+  --suave: color-mix(in srgb, currentColor 5%, transparent);
+  --linea: color-mix(in srgb, currentColor 13%, transparent);
+  --tenue: color-mix(in srgb, currentColor 62%, transparent);
+}
+
+.block-container { padding-top: 2.2rem; max-width: 1180px; }
+
+/* ---------- Portada ---------- */
+.portada {
+  position: relative; overflow: hidden; border-radius: 22px; color: #fff;
+  padding: clamp(1.4rem, 4vw, 2.6rem) clamp(1.2rem, 4vw, 2.8rem) clamp(5.5rem, 12vw, 8.5rem);
+  background:
+    radial-gradient(circle at 85% 18%, rgba(255, 214, 140, .55), transparent 28%),
+    linear-gradient(160deg, #1B4569 0%, #2F6E9F 48%, #6E9CC0 72%, #E3A27A 100%);
+  box-shadow: 0 18px 40px -22px rgba(20, 50, 80, .55);
+  margin-bottom: .6rem;
+}
+.portada-texto { position: relative; z-index: 1; max-width: 680px; }
+.portada h1 {
+  font-family: "Fraunces", Georgia, serif; font-weight: 600; color: #fff;
+  font-size: clamp(1.75rem, 4.6vw, 3rem); line-height: 1.08; margin: .5rem 0 .7rem; padding: 0;
+  letter-spacing: -.01em;
+}
+.portada p { font-size: clamp(.95rem, 1.6vw, 1.08rem); opacity: .93; margin: 0 0 1.1rem; line-height: 1.55; }
+.portada-chip {
+  display: inline-block; font-size: .8rem; font-weight: 600; letter-spacing: .02em;
+  padding: .3rem .8rem; border-radius: 999px; background: rgba(255, 255, 255, .17);
+  border: 1px solid rgba(255, 255, 255, .28); backdrop-filter: blur(4px);
+}
+.portada-datos { display: flex; flex-wrap: wrap; gap: .5rem; }
+.portada-datos span {
+  font-size: .85rem; padding: .4rem .8rem; border-radius: 10px;
+  background: rgba(10, 30, 50, .25); border: 1px solid rgba(255, 255, 255, .18);
+}
+.portada-datos b { font-size: 1rem; margin-right: .25rem; }
+.portada-ciudad { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: clamp(90px, 15vw, 170px); object-fit: cover; object-position: bottom; }
+
+/* ---------- Pestañas ---------- */
+.stTabs [data-baseweb="tab-list"] { gap: .25rem; flex-wrap: wrap; }
+.stTabs [data-baseweb="tab"] { padding: .55rem .9rem; border-radius: 10px 10px 0 0; font-weight: 600; }
+
+/* ---------- Tarjetas ---------- */
+.rejilla {
+  display: grid; gap: .8rem; margin: .4rem 0 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.tarjeta {
+  position: relative; padding: 1rem 1.1rem; border-radius: 16px;
+  background: var(--suave); border: 1px solid var(--linea);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.tarjeta:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -16px rgba(0, 0, 0, .45); }
+.tarjeta.destacada {
+  border-color: color-mix(in srgb, var(--teja) 55%, transparent);
+  background: color-mix(in srgb, var(--teja) 11%, transparent);
+}
+.tarjeta-icono { position: absolute; top: .7rem; right: .8rem; }
+.tarjeta-etiqueta {
+  font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--tenue); padding-right: 2.6rem; line-height: 1.3;
+}
+.tarjeta-valor {
+  font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: clamp(1.6rem, 3vw, 2.1rem);
+  line-height: 1.1; margin: .35rem 0 .2rem;
+}
+.tarjeta.destacada .tarjeta-valor { color: var(--teja); }
+.tarjeta-nota { font-size: .82rem; color: var(--tenue); line-height: 1.35; }
+.tarjeta-nota.bien { color: var(--verde); font-weight: 600; }
+
+/* ---------- Franja de horas ---------- */
+.franja-titulo { font-weight: 700; font-size: .95rem; margin: .4rem 0 .5rem; }
+.lbl-max, .lbl-min { font-size: .75rem; font-weight: 700; padding: .1rem .45rem; border-radius: 6px; }
+.lbl-max { color: #fff; background: var(--teja); }
+.lbl-min { color: #fff; background: var(--cielo); }
+.franja {
+  display: flex; gap: .45rem; overflow-x: auto; padding: .2rem .1rem .7rem;
+  scroll-snap-type: x proximity; scrollbar-width: thin;
+}
+.hora {
+  flex: 0 0 auto; min-width: 58px; scroll-snap-align: start;
+  display: flex; flex-direction: column; align-items: center; gap: .3rem;
+  padding: .6rem .4rem; border-radius: 14px; background: var(--suave); border: 1px solid var(--linea);
+}
+.hora-h { font-size: .75rem; color: var(--tenue); font-weight: 600; }
+.hora-t { font-weight: 700; font-size: .95rem; }
+.hora.max { border-color: var(--teja); background: color-mix(in srgb, var(--teja) 14%, transparent); }
+.hora.min { border-color: var(--cielo); background: color-mix(in srgb, var(--cielo) 16%, transparent); }
+
+/* ---------- Cómo funciona ---------- */
+.pasos { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin: .6rem 0 1.2rem; }
+.paso { padding: 1.1rem 1.2rem; border-radius: 16px; background: var(--suave); border: 1px solid var(--linea); }
+.paso-num {
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--cielo), var(--teja));
+}
+.paso h4 { font-family: "Fraunces", Georgia, serif; margin: .6rem 0 .3rem; padding: 0; font-size: 1.15rem; }
+.paso p { margin: 0; font-size: .9rem; line-height: 1.5; color: var(--tenue); }
+
+/* ---------- Estado vacío y pie ---------- */
+.vacio {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: .4rem;
+  padding: 2.2rem 1rem; border-radius: 18px; border: 1.5px dashed var(--linea); color: var(--tenue);
+}
+.vacio p { margin: 0; max-width: 380px; }
+.pie {
+  margin-top: 2.4rem; padding-top: 1.1rem; border-top: 1px solid var(--linea);
+  text-align: center; font-size: .82rem; color: var(--tenue); line-height: 1.7;
+}
+.pie a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Celular ---------- */
+@media (max-width: 640px) {
+  .block-container { padding-left: 1rem; padding-right: 1rem; padding-top: 1rem; }
+  .portada { border-radius: 16px; }
+  .portada-datos span { font-size: .78rem; }
+  .rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .tarjeta { padding: .8rem .85rem; }
+  .tarjeta-icono img { width: 32px; height: 32px; }
+  .stTabs [data-baseweb="tab"] { padding: .45rem .6rem; font-size: .85rem; }
+}

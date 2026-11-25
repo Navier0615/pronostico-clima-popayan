@@ -44,7 +44,7 @@ Fuente: [Open-Meteo](https://open-meteo.com), gratis y sin registro.
   nubosidad, viento, presión).
 - **Calidad del aire** (opcional): modelo CAMS de Copernicus, PM2.5 y PM10 desde 2022.
 
-Limitación para el informe: son datos de **modelos de reanálisis** con resolución de varios kilómetros,
+**Limitación:** son datos de **modelos de reanálisis** con resolución de varios kilómetros,
 no mediciones de una estación en Popayán.
 
 ## Cómo correrlo
@@ -53,7 +53,7 @@ pip install pandas scikit-learn matplotlib seaborn torch streamlit
 cd datos
 python descargar_datos.py
 ```
-Luego ejecutar en orden los notebooks `02_eda`, `03_preparacion`, `04_modelos` (~2 min) y `05_mejoras` (~15 min en CPU), y lanzar la app
+Luego ejecutar en orden los notebooks `02_eda`, `03_preparacion`, `04_modelos` (~2 min) y `05_mejoras` (~12 min en CPU), y lanzar la app
 desde la carpeta PROYECTO FINAL:
 ```
 streamlit run app/app.py
@@ -61,11 +61,17 @@ streamlit run app/app.py
 
 ## Estructura
 ```
-pronostico_clima_popayan/
-├── datos/        descargar_datos.py y los CSV descargados
-├── notebooks/    02_eda, 03_preparacion, 04_modelos, 05_mejoras, utilidades.py, redes.py
-├── modelos/      escaladores, redes guardadas (.pt), regresiones lineales y tablas de resultados
-└── app/          app.py (Streamlit)
+pronostico-clima-popayan/
+├── datos/          Paso 1: descargar_datos.py y los CSV descargados
+├── notebooks/      Pasos 2 a 5 (el número del notebook es el número del paso)
+│   ├── 02_eda.ipynb, 03_preparacion.ipynb, 04_modelos.ipynb, 05_mejoras.ipynb
+│   ├── utilidades.py   carga de datos, partición y ventanas de tiempo
+│   └── redes.py        clases RNN/LSTM/GRU y función de entrenamiento
+├── modelos/        escaladores, redes guardadas (.pt), regresiones lineales y tablas de resultados
+├── app/            Paso 6: app.py (Streamlit) y estilos.css (diseño de tarjetas y portada)
+├── .streamlit/     config.toml: colores, fuentes y modos claro/oscuro de la app
+├── requirements.txt  librerías para Streamlit Cloud
+└── .gitignore        archivos que no se suben a GitHub
 ```
 
 ## Despliegue en Streamlit Community Cloud

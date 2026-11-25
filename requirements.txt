@@ -2,7 +2,9 @@
 # PyTorch versión solo-CPU (mucho más liviana; los servidores de Streamlit no tienen GPU)
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch
-streamlit
+# 1.50 o más nueva: tiene temas claro y oscuro y fuentes de Google Fonts
+streamlit>=1.50
+altair
 pandas
 numpy
 joblib
