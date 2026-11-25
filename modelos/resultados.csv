@@ -1,0 +1,6 @@
+,MAE (°C),RMSE (°C),R²,Entrenamiento (s),Mejora vs. ingenuo
+0. Ingenuo,0.815,1.1,0.884,,0%
+1. Regresión lineal,0.514,0.701,0.953,0.285,37%
+2. Random forest,0.489,0.694,0.954,13.488,40%
+3. RNN,0.508,0.696,0.954,26.157,38%
+4. LSTM,0.465,0.654,0.959,61.87,43%

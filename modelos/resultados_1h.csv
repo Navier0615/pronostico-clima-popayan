@@ -1,0 +1,6 @@
+,MAE (°C)
+Ingenuo,0.815
+Regresión lineal,0.514
+GRU (promedio de 3 corridas),0.459
+GRU (promedio de las 3 predicciones),0.453
+Ensamble GRU + lineal,0.464

@@ -1,0 +1,6 @@
+,+1 h,+6 h,+12 h,+24 h,Promedio 24 h
+Ensamble GRU + lineal,0.507,0.898,0.93,0.968,0.89
+GRU,0.559,0.915,0.959,0.987,0.908
+LSTM,0.529,0.926,0.967,0.971,0.918
+Regresión lineal,0.513,0.934,0.953,0.984,0.923
+Ingenuo estacional (igual que ayer),1.04,1.04,1.04,1.041,1.04

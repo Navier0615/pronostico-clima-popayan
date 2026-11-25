@@ -1,0 +1,8 @@
+# Archivos que NO se suben a GitHub
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+.vscode/
+.streamlit/secrets.toml

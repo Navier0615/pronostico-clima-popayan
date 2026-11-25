@@ -1,0 +1,10 @@
+# Librerías que necesita la app en Streamlit Community Cloud.
+# PyTorch versión solo-CPU (mucho más liviana; los servidores de Streamlit no tienen GPU)
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+streamlit
+pandas
+numpy
+joblib
+# Misma versión con la que se guardaron los escaladores y las regresiones (.joblib)
+scikit-learn==1.9.1
