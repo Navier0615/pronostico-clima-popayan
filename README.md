@@ -22,19 +22,20 @@ Es un problema de **regresión sobre una serie de tiempo**: el valor a predecir 
 | 2. EDA | Gráficas, ciclo diario, estacionalidad, correlaciones, faltantes | Corte 1 (pandas, seaborn) |
 | 3. Preparación | Ventanas de tiempo, partición cronológica, normalización | Corte 3 |
 | 4. Modelos | Línea base ingenua → regresión lineal → random forest → RNN → LSTM | Cortes 1, 2 y 3 |
-| 5. Evaluación y mejoras | MAE y RMSE en °C; ajuste de hiperparámetros con validación, 3 semillas, ensamble y pronóstico de 24 horas | Métricas de regresión, ensambles |
+| 5. Pronóstico de 24 horas | LSTM con 24 salidas comparada con la regresión lineal y el ingenuo estacional | Corte 3 |
 | 6. Despliegue | App en Streamlit que muestra el pronóstico | Guía Keras → Streamlit |
 
 ## Resultado final (conjunto de prueba 2025-2026)
-- **Próxima hora:** promedio de 3 redes GRU, error medio de **0,45 °C** (el ingenuo se equivoca 0,82 °C).
-- **Próximas 24 horas:** ensamble GRU + regresión lineal, error medio de **0,89 °C** (el ingenuo estacional, 1,04 °C).
-- Todas las redes se entrenan **50 épocas** y se quedan con los pesos de la época con menor error de validación.
+- **Próxima hora:** LSTM, error medio (MAE) de **0,47 °C**, RMSE 0,65 °C y R² 0,96 (el ingenuo se equivoca 0,82 °C).
+- **Próximas 24 horas:** LSTM de 24 salidas, error medio de **0,92 °C** (el ingenuo estacional, 1,04 °C).
+- Las redes se entrenan **50 épocas** minimizando el MSE (como en clase) y se quedan con los pesos de la época con menor error de validación.
+- El MAE (error promedio en °C) y el RMSE (raíz del MSE) se reportan porque se leen directamente en grados.
 
 ## Herramientas
 | Herramienta | Para qué |
 |---|---|
 | pandas, matplotlib, seaborn | Cargar, limpiar y graficar los datos |
-| scikit-learn | Regresión lineal, random forest, métricas (MAE, RMSE) |
+| scikit-learn | Regresión lineal, random forest, métricas (MSE, MAE, R²) |
 | PyTorch | RNN y LSTM (igual que en la clase del tercer corte) |
 | Streamlit | La aplicación web |
 
@@ -53,7 +54,7 @@ pip install pandas scikit-learn matplotlib seaborn torch streamlit
 cd datos
 python descargar_datos.py
 ```
-Luego ejecutar en orden los notebooks `02_eda`, `03_preparacion`, `04_modelos` (~2 min) y `05_mejoras` (~12 min en CPU), y lanzar la app
+Luego ejecutar en orden los notebooks `02_eda`, `03_preparacion`, `04_modelos` (~2 min) y `05_pronostico_24h` (~3 min en CPU), y lanzar la app
 desde la carpeta PROYECTO FINAL:
 ```
 streamlit run app/app.py
@@ -64,10 +65,10 @@ streamlit run app/app.py
 pronostico-clima-popayan/
 ├── datos/          Paso 1: descargar_datos.py y los CSV descargados
 ├── notebooks/      Pasos 2 a 5 (el número del notebook es el número del paso)
-│   ├── 02_eda.ipynb, 03_preparacion.ipynb, 04_modelos.ipynb, 05_mejoras.ipynb
+│   ├── 02_eda.ipynb, 03_preparacion.ipynb, 04_modelos.ipynb, 05_pronostico_24h.ipynb
 │   ├── utilidades.py   carga de datos, partición y ventanas de tiempo
-│   └── redes.py        clases RNN/LSTM/GRU y función de entrenamiento
-├── modelos/        escaladores, redes guardadas (.pt), regresiones lineales y tablas de resultados
+│   └── redes.py        clases RNN/LSTM y función de entrenamiento
+├── modelos/        escaladores, redes LSTM guardadas (.pt), regresión lineal y tablas de resultados
 ├── app/            Paso 6: app.py (Streamlit) y estilos.css (diseño de tarjetas y portada)
 ├── .streamlit/     config.toml: colores, fuentes y modos claro/oscuro de la app
 ├── requirements.txt  librerías para Streamlit Cloud

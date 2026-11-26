@@ -30,19 +30,6 @@ class LSTM(torch.nn.Module):
         return self.fc(salida[:, -1]).squeeze(-1)
 
 
-class GRU(torch.nn.Module):
-    """GRU: otra celda con compuertas (vista en clase junto a la LSTM). Tiene 2 compuertas en vez de 3,
-    así que es más liviana que la LSTM."""
-    def __init__(self, n_variables, oculto=64):
-        super().__init__()
-        self.rnn = torch.nn.GRU(input_size=n_variables, hidden_size=oculto, batch_first=True)
-        self.fc = torch.nn.Linear(oculto, 1)
-
-    def forward(self, x):
-        salida, h = self.rnn(x)
-        return self.fc(salida[:, -1]).squeeze(-1)
-
-
 # ---------------------------------------------------------------
 # Entrenamiento con parada temprana (compartido por los notebooks)
 # ---------------------------------------------------------------
@@ -106,8 +93,8 @@ def predecir(modelo, X, batch=1024):
 
 class RecurrenteMulti(torch.nn.Module):
     """Red recurrente que lee las últimas horas y entrega 24 valores (las próximas 24 horas).
-    tipo: 'RNN', 'GRU' o 'LSTM'. capas: cuántas capas recurrentes apiladas."""
-    CELDAS = {"RNN": torch.nn.RNN, "GRU": torch.nn.GRU, "LSTM": torch.nn.LSTM}
+    tipo: 'RNN' o 'LSTM'. capas: cuántas capas recurrentes apiladas."""
+    CELDAS = {"RNN": torch.nn.RNN, "LSTM": torch.nn.LSTM}
 
     def __init__(self, n_variables, tipo="LSTM", oculto=64, capas=1, salidas=24, dropout=0.0):
         super().__init__()

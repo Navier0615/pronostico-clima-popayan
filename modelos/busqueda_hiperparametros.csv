@@ -1,5 +1,0 @@
-celda,oculto,MAE validación (°C),parámetros,segundos
-GRU,64,0.431,14273,97.616
-LSTM,32,0.435,5409,30.836
-LSTM,64,0.436,19009,63.266
-GRU,32,0.438,4065,59.673

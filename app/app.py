@@ -1,9 +1,9 @@
 """
 Paso 6 · App en Streamlit: pronóstico de la temperatura de Popayán.
 
-Usa los modelos finales del notebook 05_mejoras:
-  - Próxima hora: promedio de 3 redes recurrentes entrenadas con semillas distintas.
-  - Próximas 24 horas: ensamble de la red de 24 salidas + regresión lineal de 24 salidas.
+Usa los modelos finales:
+  - Próxima hora: la LSTM del notebook 04_modelos (modelos/lstm.pt).
+  - Próximas 24 horas: la LSTM de 24 salidas del notebook 05_pronostico_24h (modelos/lstm_24h.pt).
 
 Diseño:
   - Los colores, las fuentes y los modos claro/oscuro están en .streamlit/config.toml.
@@ -29,7 +29,7 @@ import torch
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.append(str(RAIZ / "notebooks"))      # para usar las MISMAS funciones del entrenamiento
 import utilidades as u                         # noqa: E402
-from redes import RecurrenteMulti              # noqa: E402
+from redes import LSTM, RecurrenteMulti        # noqa: E402
 
 st.set_page_config(page_title="Clima Popayán · Pronóstico con redes recurrentes", page_icon="🌦️",
                    layout="wide", initial_sidebar_state="collapsed")
@@ -43,18 +43,21 @@ MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto
 # ---------- Carga (una sola vez gracias a la caché de Streamlit) ----------
 @st.cache_resource
 def cargar_modelos():
-    def red(archivo):
-        """Devuelve la lista de redes guardadas en el archivo (una o varias) y el tipo de celda."""
-        g = torch.load(RAIZ / "modelos" / archivo, map_location="cpu")
-        redes = []
-        for estado in g.get("estados", [g.get("estado")]):
-            m = RecurrenteMulti(len(u.VARIABLES), g["celda"], g["oculto"], salidas=g["salidas"])
-            m.load_state_dict(estado); m.eval()
-            redes.append(m)
-        return redes, g["celda"]
+    # Próxima hora: la LSTM del paso 4
+    g1 = torch.load(RAIZ / "modelos" / "lstm.pt", map_location="cpu")
+    lstm_1h = LSTM(len(u.VARIABLES), g1["oculto"])
+    lstm_1h.load_state_dict(g1["estado"]); lstm_1h.eval()
+    # Próximas 24 horas: la LSTM de 24 salidas del paso 5
+    # (si todavía no se ha corrido el notebook 05, se usa la regresión lineal de 24 salidas)
+    lstm_24h, lineal_24h = None, None
+    if (RAIZ / "modelos" / "lstm_24h.pt").exists():
+        g24 = torch.load(RAIZ / "modelos" / "lstm_24h.pt", map_location="cpu")
+        lstm_24h = RecurrenteMulti(len(u.VARIABLES), "LSTM", g24["oculto"], salidas=g24["salidas"])
+        lstm_24h.load_state_dict(g24["estado"]); lstm_24h.eval()
+    else:
+        lineal_24h = joblib.load(RAIZ / "modelos" / "lineales.joblib")["lineal_24h"]
     esc = joblib.load(RAIZ / "modelos" / "escaladores.joblib")
-    lineales = joblib.load(RAIZ / "modelos" / "lineales.joblib")
-    return {"red_1h": red("red_1h.pt"), "red_24h": red("red_24h.pt"), "lineales": lineales,
+    return {"lstm_1h": lstm_1h, "lstm_24h": lstm_24h, "lineal_24h": lineal_24h,
             "esc_X": esc["X"], "esc_y": esc["y"]}
 
 
@@ -68,11 +71,12 @@ def pronosticar(ventana_df):
     Devuelve (próxima hora en °C, vector de las próximas 24 horas en °C)."""
     M = cargar_modelos()
     X = M["esc_X"].transform(ventana_df[u.VARIABLES]).astype(np.float32)[np.newaxis]   # (1, horas, 8)
-    plano = X.reshape(1, -1)
     with torch.no_grad():
-        p1 = np.mean([m(torch.from_numpy(X)).numpy().ravel() for m in M["red_1h"][0]], axis=0)   # promedio de 3 redes
-        red_24h = M["red_24h"][0][0](torch.from_numpy(X)).numpy().ravel()
-    p24 = (red_24h + M["lineales"]["lineal_24h"].predict(plano).ravel()) / 2   # ensamble red + lineal
+        p1 = M["lstm_1h"](torch.from_numpy(X)).numpy().ravel()      # LSTM: próxima hora
+        if M["lstm_24h"] is not None:
+            p24 = M["lstm_24h"](torch.from_numpy(X)).numpy().ravel()    # LSTM de 24 salidas: próximas 24 horas
+        else:
+            p24 = M["lineal_24h"].predict(X.reshape(1, -1)).ravel()
     a_grados = lambda v: v * M["esc_y"].scale_[0] + M["esc_y"].mean_[0]
     return float(a_grados(p1)[0]), a_grados(p24)
 
@@ -236,8 +240,8 @@ st.html(f"""
     <p>Pronóstico de temperatura con redes neuronales recurrentes. El modelo mira las últimas
        {u.VENTANA} horas y anticipa la próxima hora y el día siguiente.</p>
     <div class="portada-datos">
-      <span><b>0,45 °C</b> error medio a 1 hora</span>
-      <span><b>0,89 °C</b> error medio a 24 horas</span>
+      <span><b>0,47 °C</b> error medio a 1 hora</span>
+      <span><b>0,92 °C</b> error medio a 24 horas</span>
       <span><b>8 años</b> de datos horarios</span>
     </div>
   </div>
@@ -303,7 +307,7 @@ with pestana_vivo:
                         f"Humedad {ventana['relative_humidity_2m'].iloc[-1]:.0f} % · "
                         f"viento {num(ventana['wind_speed_10m'].iloc[-1], 0)} km/h", ico=ico),
                 tarjeta(f"En 1 hora · {ultima + pd.Timedelta(hours=1):%H:%M}", f"{num(p1)} °C",
-                        "Promedio de 3 redes GRU", destacada=True),
+                        "Red LSTM", destacada=True),
                 tarjeta("Máxima próximas 24 h", f"{num(p24.max())} °C",
                         f"A las {ultima + pd.Timedelta(hours=int(np.argmax(p24)) + 1):%H:%M}"),
                 tarjeta("Mínima próximas 24 h", f"{num(p24.min())} °C",
@@ -319,9 +323,8 @@ with pestana_vivo:
                 f'últimas {u.VENTANA} horas y ver el pronóstico.</p></div>')
 
 with pestana_modelos:
-    t1 = pd.read_csv(RAIZ / "modelos" / "resultados_1h.csv", index_col=0)
     t4 = pd.read_csv(RAIZ / "modelos" / "resultados.csv", index_col=0)[["MAE (°C)"]]
-    tabla = pd.concat([t4, t1[~t1.index.isin(["Ingenuo", "Regresión lineal"])]]).sort_values("MAE (°C)")
+    tabla = t4.sort_values("MAE (°C)")
     t24 = pd.read_csv(RAIZ / "modelos" / "resultados_24h.csv", index_col=0)
 
     fila_tarjetas([
@@ -364,8 +367,6 @@ with pestana_modelos:
     with st.expander("Ver las tablas completas"):
         st.markdown("**Paso 4 · Cinco modelos a 1 hora**")
         st.dataframe(pd.read_csv(RAIZ / "modelos" / "resultados.csv", index_col=0), width="stretch")
-        st.markdown("**Paso 5 · Mejoras a 1 hora**")
-        st.dataframe(t1, width="stretch")
         st.markdown("**Paso 5 · Pronóstico de 24 horas (MAE en °C)**")
         st.dataframe(t24, width="stretch")
 
@@ -375,16 +376,17 @@ with pestana_como:
                        "temperatura, humedad, viento, presión, lluvia y nubosidad."),
         ("2", "Ventanas de 24 h", "Cada ejemplo son las últimas 24 horas (8 variables, con la hora en seno y "
                                   "coseno). La respuesta es la temperatura que viene."),
-        ("3", "Redes recurrentes", "RNN, LSTM y GRU en PyTorch, entrenadas 50 épocas con 2018-2023 y "
+        ("3", "Redes recurrentes", "RNN y LSTM en PyTorch, entrenadas 50 épocas con 2018-2023 y "
                                    "ajustadas con 2024. Se guardan los pesos de la mejor época."),
-        ("4", "Pronóstico", f"Próxima hora: promedio de 3 redes {modelos['red_1h'][1]}. Próximas 24 horas: "
-                            f"red {modelos['red_24h'][1]} de 24 salidas promediada con una regresión lineal."),
+        ("4", "Pronóstico", "Próxima hora: la LSTM (gana a los otros modelos del paso 4). Próximas 24 horas: "
+                            "una LSTM con 24 neuronas de salida, una por cada hora siguiente."),
     ]
     st.html('<div class="pasos">' + "".join(
         f'<div class="paso"><div class="paso-num">{n}</div><h4>{t}</h4><p>{d}</p></div>' for n, t, d in pasos)
         + "</div>")
-    st.markdown("**¿Cómo se mide?** Con el **MAE** (error absoluto medio): en promedio, cuántos grados se "
-                "equivoca el pronóstico. Se calcula con 2025-2026, datos que los modelos no vieron al entrenar.")
+    st.markdown("**¿Cómo se mide?** Las redes se entrenan minimizando el **MSE** (error cuadrático medio), "
+                "como en clase. Para leerlo en grados se reporta también el **MAE**: en promedio, cuántos grados se "
+                "equivoca el pronóstico, y el **RMSE**, que es la raíz del MSE. Se calcula con 2025-2026, datos que los modelos no vieron al entrenar.")
     st.markdown("**Limitación:** los datos vienen de un modelo de reanálisis con resolución de varios "
                 "kilómetros, no de una estación meteorológica en la ciudad.")
 
